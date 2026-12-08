@@ -8,14 +8,14 @@ The part of a multiplayer game that says what a round is about: control points, 
 
 An objective is what a team is trying to do in a round other than kill the other team. There are six kinds:
 
-| Kind | What it is |
-| --- | --- |
-| `CAPTURE` | A control point. Stand on it long enough and your team owns it. |
-| `BOMB` | Plant a bomb at a site. The other team defuses it before the fuse runs out. |
-| `PAYLOAD` | A cart that moves along a path while the attacking team stands next to it. |
-| `FLAG` | Take the other team's flag back to your own base. |
-| `RESCUE` | Lead someone (or several people) to an exit. |
-| `HOLDOUT` | Hold a point, or just survive, until a clock runs out. |
+| Kind | What it is | State |
+| --- | --- | --- |
+| `CAPTURE` | A control point. Stand on it long enough and your team owns it. | Works |
+| `BOMB` | Plant a bomb at a site. The other team defuses it before the fuse runs out. | Works |
+| `PAYLOAD` | A cart that moves along a path while the attacking team stands next to it. | Works |
+| `FLAG` | Take the other team's flag back to your own base. | Works |
+| `RESCUE` | Lead someone (or several people) to an exit. | Works |
+| `HOLDOUT` | Hold a point, or just survive, until a clock runs out. | Works |
 
 The manager runs every objective on the map each tick: who stands where, how far a capture or cart has got, whether a defuse was interrupted. It tells your game when something started, was interrupted, was blocked or finished. It never ends a round itself; [GameSpice Match](https://github.com/gamespice-platform/match) does that. A game with no objectives is a deathmatch, which GameSpice Match handles on its own.
 
@@ -28,9 +28,14 @@ The default numbers follow what objective modes have settled on over the years:
 
 Tick counts here assume 64 ticks per second.
 
-## Install
+## Install / Getting started
 
 Copy `addons/gs_objective/` and gs-core's `addons/gs_core/` into your project and enable gs-objective under **Project > Project Settings > Plugins**. [GameSpice Bootstrap](https://github.com/gamespice-platform/bootstrap) can set up a whole project for you. Needs Godot 4.7 or newer.
+
+```bash
+git clone https://github.com/gamespice-platform/objective
+cp -r objective/addons/gs_objective your-project/addons/   # then enable the plugin; copy gs_core too
+```
 
 ## Use
 
@@ -167,6 +172,10 @@ Each objective carries its own timings as fields. Ticks are at 64 per second.
 godot --headless --path . --import
 godot --headless --path . res://examples/objective_selftest.tscn
 ```
+
+## Documentation
+
+- [`docs/api-levels.md`](docs/api-levels.md): API levels.
 
 ## Used by
 
