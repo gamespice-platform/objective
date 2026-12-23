@@ -182,7 +182,7 @@ func flags() -> Array[GSObjectiveFlag]:
 
 
 func owner_of(id: StringName) -> int:
-	var obj := get(id)
+	var obj := objective(id)
 	return obj.owner_team if obj != null else 0
 
 
