@@ -26,6 +26,8 @@ extends Node
 ## GameSpice Match, because a control point is the same rule in a game that has no match loop
 ## at all, and a hard dependency would make it one that could not compile there.
 
+const Native := preload("gs_objective_native.gd")
+
 ## An objective was completed. [param id] is which, [param team] may be 0.
 signal objective_completed(id: StringName, team: int, by: String)
 
@@ -73,6 +75,8 @@ var objectives: GSObjectiveSet = null
 var score_fn: Callable = Callable()
 
 var _tick: int = 0
+
+var _native: Native = null
 var _announced_sweep: int = 0
 
 
@@ -187,8 +191,14 @@ func advance(tick: int) -> void:
 	if presence == null:
 		return
 
-	for obj in objectives.objectives:
-		obj.advance(tick, presence, rules)
+	var all := objectives.objectives
+	var done := 0
+	if Native.native_enabled:
+		if _native == null:
+			_native = Native.new()
+		done = _native.run(objectives, tick, presence, rules)
+	for i in range(done, all.size()):
+		all[i].advance(tick, presence, rules)
 
 	_check_flag_captures()
 

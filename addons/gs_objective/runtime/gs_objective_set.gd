@@ -27,6 +27,12 @@ var _round: Array[StringName] = []
 var _flags: Array[GSObjectiveFlag] = []
 var _flags_of := -1
 
+## Rises with every [method rebuild].
+var revision: int = 0
+
+## The [member GSObjective.team_gate] made for each objective, in order.
+var _gates: Array[Callable] = []
+
 
 static func build(defs: Array[GSObjectiveDef]) -> GSResult:
 	var built := GSObjectiveSet.new()
@@ -41,6 +47,7 @@ func rebuild(defs: Array[GSObjectiveDef]) -> GSResult:
 	_by_id.clear()
 	_round.clear()
 	_flags_of = -1
+	revision += 1
 
 	for def in defs:
 		if def == null:
@@ -100,12 +107,14 @@ func _make(def: GSObjectiveDef) -> GSObjective:
 ## objective that outlives its set is one nobody is playing, so its gate opens.
 func _wire() -> void:
 	var set_ref := weakref(self)
+	_gates.clear()
 
 	for obj in objectives:
 		var def := obj.def
 		obj.team_gate = func(team: int) -> bool:
 			var owner_set: GSObjectiveSet = set_ref.get_ref()
 			return owner_set == null or owner_set.owns_all(team, def.requires_owned_for(team))
+		_gates.append(obj.team_gate)
 
 		if obj is GSObjectiveHoldout:
 			var holdout := obj as GSObjectiveHoldout
@@ -119,6 +128,16 @@ func _wire() -> void:
 							+ "this set — its clock will never run."
 						) % [def.id, def.holdout_owner_of]
 					)
+
+
+## Whether every objective still has the gate this set made: a game may set its own, which only a script tick asks.
+func gates_are_own() -> bool:
+	if _gates.size() != objectives.size():
+		return false
+	for i in objectives.size():
+		if objectives[i].team_gate != _gates[i]:
+			return false
+	return true
 
 
 ## Deliberately NOT called `get`.

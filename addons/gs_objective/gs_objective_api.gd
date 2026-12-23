@@ -9,5 +9,6 @@ extends RefCounted
 # 1: everything before this file existed (an absent file reads as 1).
 # 2: GSObjectivePresence.living_fn (optional, `() -> [PackedStringArray keys, PackedVector3Array positions]` of the
 #    living) and living(); the CTF flag poll and counts_in ask it once a tick instead of per player per flag.
-const LEVEL := 2
+# 3: GSObjectiveSet.revision and gates_are_own(); runtime/gs_objective_native.gd (GSSimObjectives, optional).
+const LEVEL := 3
 const OLDEST := 1
