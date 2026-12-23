@@ -27,7 +27,7 @@ Read the family [CLAUDE.md](../../CLAUDE.md) first; this file is only what is sp
 | `runtime/gs_objective_ctf.gd` | `GSObjectiveCtf`: capture the flag for N teams over a manager of `flag` objectives (a stand per team, scored at the carrier's own stand), touch polling, death drop, `speed_scale`, `hud_state`, `ended`, wire |
 | `runtime/gs_objective_set.gd` | `GSObjectiveSet`: the ordered set, the round layout, the per-team gate |
 | `runtime/gs_objective_manager.gd` | `GSObjectiveManager`: the one node a game holds; `score_fn`, `round_objective_met` |
-| `runtime/gs_objective_native.gd` | the tick in GameSpice Sim when its library is installed; `native_enabled` off is the script tick |
+| `runtime/gs_objective_native.gd` | the tick in GameSpice Sim when its library is installed; off by default (`native_enabled`): it measured slower than the script tick |
 | `examples/objective_selftest.tscn` | the suite |
 | `examples/objective_native_parity.tscn` | the native tick against the script one, needs GameSpice Sim linked |
 

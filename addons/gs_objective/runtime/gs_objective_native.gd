@@ -14,8 +14,10 @@ static var _kinds: Array[Script] = [
 	GSObjectiveCapture, GSObjectiveBomb, GSObjectivePayload, GSObjectiveFlag, GSObjectiveRescue, GSObjectiveHoldout,
 ]
 
-## Off: the script tick, from the next one.
-static var native_enabled: bool = true
+## Off, the default: the script tick, from the next one. The results are the same, but reading and writing the script
+## objects every tick costs more than it saves: with 12 bots, 112 us against 68 in capture the flag and 357 against 288
+## in king of the hill. Turn it on by default only when a match measures it cheaper.
+static var native_enabled: bool = false
 
 var _sim: Object = null
 var _set: GSObjectiveSet = null
