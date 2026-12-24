@@ -10,5 +10,6 @@ extends RefCounted
 # 2: GSObjectivePresence.living_fn (optional, `() -> [PackedStringArray keys, PackedVector3Array positions]` of the
 #    living) and living(); the CTF flag poll and counts_in ask it once a tick instead of per player per flag.
 # 3: GSObjectiveSet.revision and gates_are_own(); runtime/gs_objective_native.gd (GSSimObjectives, optional).
-const LEVEL := 3
+# 4: GSObjectivePresence.feed_fn (optional): the native tick's living, from the game's own native rows.
+const LEVEL := 4
 const OLDEST := 1

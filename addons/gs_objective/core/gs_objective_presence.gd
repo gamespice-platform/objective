@@ -68,6 +68,14 @@ var may_block_fn: Callable = Callable()
 ## it when it can answer from its own roster in one pass: a flag poll then makes no callable call per player per
 ## flag. A participant whose position is meaningless (no body) may be left out, since nothing reaches it.
 var living_fn: Callable = Callable()
+
+## Optional, API 4: hands the living to GameSpice Sim from the game's own native rows, so the native tick
+## ([code]gs_objective_native.gd[/code]) does not ask [member living_fn] and pass every key and position over.
+## [code](sim: Object, objectives: Array) -> Variant[/code]: called where [code]sim.begin(objectives, keys, positions)[/code]
+## would be, it returns the [PackedInt32Array] of places [code]GSSimWorld.begin_objectives[/code] gave. Null, or a sim that
+## is not [code]ready()[/code] afterwards, has this tick fed from [method living]. Teams, values and [member may_capture_fn]
+## are still asked of the callables above, for the people the places name. The script tick never calls it.
+var feed_fn: Callable = Callable()
 ## The pair [method living] builds, reused (its two slots are replaced each call, the pair itself is not reallocated).
 var _living: Array[Variant] = [PackedStringArray(), PackedVector3Array()]
 

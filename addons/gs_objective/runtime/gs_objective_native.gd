@@ -16,7 +16,8 @@ static var _kinds: Array[Script] = [
 
 ## Off, the default: the script tick, from the next one. The results are the same, but reading and writing the script
 ## objects every tick costs more than it saves: with 12 bots, 112 us against 68 in capture the flag and 357 against 288
-## in king of the hill. Turn it on by default only when a match measures it cheaper.
+## in king of the hill. With `GSObjectivePresence.feed_fn` and 32 players: 155 us against 244 with all of them on the hill, 39
+## against 29 with nobody there, 45 against 21 in capture the flag. So a game turns it on where it counts people in areas.
 static var native_enabled: bool = false
 
 var _sim: Object = null
@@ -111,15 +112,24 @@ static func _own_script(objectives: GSObjectiveSet, presence: GSObjectivePresenc
 static func _feed(sim: Object, all: Array[GSObjective], presence: GSObjectivePresence, rules: GSObjectiveRules) -> bool:
 	if not bool(sim.call(&"set_rules", rules)):  # perf-lint: allow dynamic_call GameSpice Sim is optional, so its class is not typed
 		return false
-	var living := presence.living()
-	var keys: PackedStringArray = living[0]
-	var places: PackedInt32Array = sim.call(&"begin", all, keys, living[1])  # perf-lint: allow dynamic_call GameSpice Sim is optional, so its class is not typed
+	var keys := PackedStringArray()
+	var places := PackedInt32Array()
+	var fed: Variant = presence.feed_fn.call(sim, all) if presence.feed_fn.is_valid() else null  # perf-lint: allow dynamic_call one callable a tick, in place of a pass over every player
+	if fed is PackedInt32Array and bool(sim.call(&"ready")):  # perf-lint: allow dynamic_call GameSpice Sim is optional, so its class is not typed
+		places = fed
+		if not places.is_empty():
+			keys = sim.call(&"keys_at", places)  # perf-lint: allow dynamic_call GameSpice Sim is optional, so its class is not typed
+	else:
+		var living := presence.living()
+		var all_keys: PackedStringArray = living[0]
+		places = sim.call(&"begin", all, all_keys, living[1])  # perf-lint: allow dynamic_call GameSpice Sim is optional, so its class is not typed
+		for place in places:
+			keys.append(all_keys[place])
 	if not bool(sim.call(&"ready")):  # perf-lint: allow dynamic_call GameSpice Sim is optional, so its class is not typed
 		return false
 	if not places.is_empty():
 		var rows := PackedInt32Array()
-		for place in places:
-			var key := keys[place]
+		for key in keys:
 			var team := presence.team_of(key)
 			var captures := team > 0 and presence.may_capture(key)
 			var blocks := team > 0 and not captures and presence.may_block(key)
