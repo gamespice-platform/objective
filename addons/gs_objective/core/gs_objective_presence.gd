@@ -76,6 +76,13 @@ var living_fn: Callable = Callable()
 ## is not [code]ready()[/code] afterwards, has this tick fed from [method living]. Teams, values and [member may_capture_fn]
 ## are still asked of the callables above, for the people the places name. The script tick never calls it.
 var feed_fn: Callable = Callable()
+
+## Optional, API 5: the capture-the-flag ticks in which no flag changes hands, run on the game's own native rows.
+## [code](flags: Array, from: int, tick: int) -> int[/code], which is [code]GSSimWorld.step_flags[/code] (GameSpice Sim
+## API 73) and its answer: -1, with nothing written, for a tick the script has to run. [GSObjectiveCtf] asks it whatever
+## [code]native_enabled[/code] says; one with a script of its own, or with an objective, def or presence that has one, never does.
+var flag_step_fn: Callable = Callable()
+
 ## The pair [method living] builds, reused (its two slots are replaced each call, the pair itself is not reallocated).
 var _living: Array[Variant] = [PackedStringArray(), PackedVector3Array()]
 

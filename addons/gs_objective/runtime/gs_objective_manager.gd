@@ -206,6 +206,28 @@ func advance(tick: int) -> void:
 		_announced_sweep = 0
 
 
+## A capture-the-flag tick through [member GSObjectivePresence.flag_step_fn], which looks for touches as well. False, with
+## nothing done, when there is no such callable or somebody touches, drops, returns or scores a flag: the caller then
+## looks for touches and calls [method advance].
+func advance_flags(tick: int) -> bool:
+	if objectives == null or not authoritative or presence == null or not presence.flag_step_fn.is_valid():
+		return false
+	if _native == null:
+		_native = Native.new()
+	var done := _native.step_flags(objectives, tick, presence, rules)
+	if done < 0:
+		return false
+	_tick = tick
+	if _native.flags_left:
+		var all := objectives.objectives
+		for i in range(done, all.size()):
+			all[i].advance(tick, presence, rules)
+		_check_flag_captures()
+	if _announced_sweep != 0 and not objectives.owns_everything(_announced_sweep):
+		_announced_sweep = 0
+	return true
+
+
 ## A carrier standing on their capture point scores. Checked here rather than in
 ## [GSObjectiveFlag] because the rule needs the other flags, and an objective that
 ## goes looking for its siblings is one that cannot be tested on its own.

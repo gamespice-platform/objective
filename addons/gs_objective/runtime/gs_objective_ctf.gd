@@ -125,8 +125,10 @@ func advance(tick: int, live: bool = true) -> void:
 		manager.advance(tick)
 		return
 	live_ticks += 1
-	_touch()
-	manager.advance(tick)
+	# A mode with a script of its own may have its own [method _touch], so it keeps the script tick.
+	if get_script() != GSObjectiveCtf or not manager.advance_flags(tick):
+		_touch()
+		manager.advance(tick)
 	if rules.time_limit_sec > 0 and live_ticks >= rules.time_limit_sec * tick_rate:
 		_finish(_leader(), &"time_limit")
 

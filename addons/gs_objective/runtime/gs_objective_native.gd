@@ -10,6 +10,8 @@ extends RefCounted
 
 const CLASS := &"GSSimObjectives"
 const API := 2
+## [code]GSSimWorld.step_flags[/code]'s bit for "the flag before this place has progress to tell".
+const FLAG_PROGRESSED := 1 << 16
 static var _kinds: Array[Script] = [
 	GSObjectiveCapture, GSObjectiveBomb, GSObjectivePayload, GSObjectiveFlag, GSObjectiveRescue, GSObjectiveHoldout,
 ]
@@ -17,7 +19,8 @@ static var _kinds: Array[Script] = [
 ## Off, the default: the script tick, from the next one. The results are the same, but reading and writing the script
 ## objects every tick costs more than it saves: with 12 bots, 112 us against 68 in capture the flag and 357 against 288
 ## in king of the hill. With `GSObjectivePresence.feed_fn` and 32 players: 155 us against 244 with all of them on the hill, 39
-## against 29 with nobody there, 45 against 21 in capture the flag. So a game turns it on where it counts people in areas.
+## against 29 with nobody there, 45 against 21 in capture the flag. So a game turns it on where it counts people in areas;
+## for flags it sets `GSObjectivePresence.flag_step_fn` instead, which needs no copying and does not depend on this.
 static var native_enabled: bool = false
 
 var _sim: Object = null
@@ -25,6 +28,14 @@ var _set: GSObjectiveSet = null
 var _presence: GSObjectivePresence = null
 var _rules: GSObjectiveRules = null
 var _revision := -1
+## The set [member _flags_run] was answered for: whether [method step_flags] may move it.
+var _flags_set: GSObjectiveSet = null
+var _flags_presence: GSObjectivePresence = null
+var _flags_rules: GSObjectiveRules = null
+var _flags_revision := -1
+var _flags_run := false
+## Whether the last [method step_flags] stopped short: the flags after its answer, and the captures, are the script's.
+var flags_left := false
 
 
 ## Advances every objective of [param objectives]. Returns how many are done: fewer than all of them when the rest are the
@@ -55,6 +66,47 @@ func run(objectives: GSObjectiveSet, tick: int, presence: GSObjectivePresence, r
 			if objectives.revision != _revision:
 				return all.size()  # A handler rebuilt the set.
 	return all.size()
+
+
+## A tick of flags alone through [member GSObjectivePresence.flag_step_fn], touches and captures looked for. Returns how many
+## flags have had it, or -1 for none, with the whole tick, touches included, the script's to do. [member flags_left] when a
+## handler of [signal GSObjective.progressed] gave the rest of the tick something to do.
+func step_flags(objectives: GSObjectiveSet, tick: int, presence: GSObjectivePresence, rules: GSObjectiveRules) -> int:
+	if objectives != _flags_set or objectives.revision != _flags_revision or presence != _flags_presence or rules != _flags_rules:
+		_flags_set = objectives
+		_flags_revision = objectives.revision
+		_flags_presence = presence
+		_flags_rules = rules
+		_flags_run = _steps_flags(objectives, presence, rules)
+	if not _flags_run:
+		return -1
+	var all := objectives.objectives
+	flags_left = false
+	var next := 0
+	while true:
+		var got := int(presence.flag_step_fn.call(all, next, tick))  # perf-lint: allow dynamic_call one callable a tick, in place of a pass over every player and flag
+		if got < 0:
+			flags_left = next > 0
+			return next if flags_left else -1
+		next = got & 0xFFFF
+		if got & FLAG_PROGRESSED == 0:
+			return next
+		var flag := all[next - 1] as GSObjectiveFlag
+		flag.progressed.emit(flag._last_fraction, flag._carrier_team)  # perf-lint: allow emit_in_loop only for a flag whose progress moved half a percent
+		if objectives.revision != _flags_revision:
+			flags_left = true
+			return objectives.objectives.size()  # A handler rebuilt the set.
+	return next
+
+
+static func _steps_flags(objectives: GSObjectiveSet, presence: GSObjectivePresence, rules: GSObjectiveRules) -> bool:
+	for obj in objectives.objectives:
+		if obj.def == null or obj.def.kind != GSObjectiveDef.Kind.FLAG or obj.def.wins_round:
+			return false
+	var why := _own_script(objectives, presence, rules)
+	if why != "":
+		GSLog.warn("objective", "the flags run in script: %s" % why)  # perf-lint: allow string_build once a set
+	return why == "" and not objectives.objectives.is_empty()
 
 
 func _attach(objectives: GSObjectiveSet, presence: GSObjectivePresence, rules: GSObjectiveRules) -> void:
