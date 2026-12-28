@@ -101,7 +101,7 @@ static func _step(
 	sim: RefCounted, all: Array[GSObjective], presence: GSObjectivePresence, rules: GSObjectiveRules, own: PackedByteArray,
 	made: Array[Callable], step: int, tick: int
 ) -> int:
-	var presence_own := presence.get_script() != GSObjectivePresence
+	var presence_own: bool = presence.get_script() != GSObjectivePresence
 	var next := int(sim.call(&"run_tick", all, presence, presence_own, rules, own, made, step, tick))  # perf-lint: allow dynamic_call one call a tick, and one more after each step that said something
 	if next == -1:
 		GSLog.error("objective", "GameSpice Sim could not read the objectives", {"count": all.size()})
