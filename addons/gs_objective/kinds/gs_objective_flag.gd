@@ -227,28 +227,6 @@ func may_capture(other_flags: Array[GSObjectiveFlag]) -> GSResult:
 	return GSResult.success(null)
 
 
-func _advance(presence: GSObjectivePresence, _rules: GSObjectiveRules) -> void:
-	match state:
-		State.CARRIED:
-			if not presence.is_alive(carrier):
-				# The game is expected to call drop() on death, and this is the second
-				# lock on that door: a carrier who is dead and still carrying is a flag
-				# nobody can take and that never comes home.
-				var _res := drop(at)
-				return
-			at = presence.position_of(carrier)
-			_announce()
-
-		State.DROPPED:
-			pickup_delay_left = maxi(pickup_delay_left - 1, 0)
-			return_left -= 1
-			if return_left <= 0:
-				_send_home("")
-
-		_:
-			pass
-
-
 ## Score it. The manager calls this when the carrier reaches the capture area and
 ## [method may_capture] agrees; it is separate so a game can add its own condition.
 func capture(by: String) -> GSResult:
@@ -263,14 +241,6 @@ func capture(by: String) -> GSResult:
 	else:
 		completed.emit(team, by)
 	return GSResult.success(team)
-
-
-func _announce() -> void:
-	var f := progress()
-	if absf(f - _last_fraction) < 0.005:
-		return
-	_last_fraction = f
-	progressed.emit(f, _carrier_team)
 
 
 func _to_wire(out: Dictionary) -> void:

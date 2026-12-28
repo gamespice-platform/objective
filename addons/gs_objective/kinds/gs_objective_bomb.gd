@@ -245,97 +245,6 @@ func _cancel_actor(what: StringName, reason: StringName) -> void:
 	interrupted.emit(progressing_team(), reason)
 
 
-func _on_not_live(_presence: GSObjectivePresence, _rules: GSObjectiveRules) -> void:
-	# A fuse that keeps burning through a round end detonates a bomb in a round that is
-	# already over, and scores it. It stops with everything else.
-	if state == State.PLANTING:
-		cancel_plant()
-	elif state == State.DEFUSING:
-		cancel_defuse()
-
-
-func _advance(presence: GSObjectivePresence, _rules: GSObjectiveRules) -> void:
-	match state:
-		State.PLANTING:
-			if not _actor_still_valid(presence, def.area, 0.0):
-				state = State.HELD
-				_cancel_actor(&"plant_cancelled", &"interrupted")
-				return
-			_actor_ticks += 1.0
-			if _actor_ticks >= _actor_total:
-				_arm()
-			else:
-				_announce()
-
-		State.PLANTED:
-			_burn()
-
-		State.DEFUSING:
-			if not _actor_still_valid(presence, null, def.bomb_defuse_radius):
-				state = State.PLANTED
-				_cancel_actor(&"defuse_cancelled", &"interrupted")
-				_burn()
-				return
-			_actor_ticks += 1.0
-			if _actor_ticks >= _actor_total:
-				_defused()
-				return
-			_burn()
-
-		_:
-			pass
-
-
-## Alive, on the same side, and still where they were. Every tick, deliberately.
-func _actor_still_valid(
-	presence: GSObjectivePresence, area: GSObjectiveArea, radius: float
-) -> bool:
-	if _actor == "":
-		return false
-	if not presence.is_alive(_actor):
-		return false
-	var pos := presence.position_of(_actor)
-	if area != null and not area.contains(pos):
-		return false
-	if radius > 0.0 and pos.distance_to(at) > radius:
-		return false
-	return true
-
-
-func _arm() -> void:
-	at = def.area.centre
-	_planted_by = _actor
-	carrier = ""
-	state = State.PLANTED
-	phase = Phase.ACTIVE
-	owner_team = attacking_team()
-	_fuse_left = float(maxi(def.bomb_fuse_ticks, 1))
-	_actor = ""
-	_actor_ticks = 0.0
-	_last_fraction = -1.0
-	event.emit(&"planted", {"by": _planted_by, "at": at, "site": String(def.id)})
-
-
-func _burn() -> void:
-	_fuse_left -= 1.0
-	if _fuse_left <= 0.0:
-		_fuse_left = 0.0
-		state = State.EXPLODED
-		event.emit(&"exploded", {"at": at, "by": _planted_by})
-		_complete(attacking_team(), _planted_by)
-		return
-	_announce()
-
-
-func _defused() -> void:
-	var who := _actor
-	state = State.DEFUSED
-	_actor = ""
-	_actor_ticks = 0.0
-	event.emit(&"defused", {"by": who, "kit": _with_kit})
-	_complete(_defusing_team, who)
-
-
 func _to_wire(out: Dictionary) -> void:
 	out["s"] = int(state)
 	out["c"] = carrier
@@ -354,14 +263,6 @@ func _apply_wire(w: Dictionary) -> void:
 	_actor = str(w.get("ac", _actor))
 	_actor_ticks = float(w.get("ap", _actor_ticks))
 	_actor_total = float(w.get("at2", _actor_total))
-
-
-func _announce() -> void:
-	var f := progress()
-	if absf(f - _last_fraction) < 0.005:
-		return
-	_last_fraction = f
-	progressed.emit(f, progressing_team())
 
 
 func describe_lines() -> PackedStringArray:

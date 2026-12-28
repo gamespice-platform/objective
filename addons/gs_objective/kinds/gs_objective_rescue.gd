@@ -197,52 +197,6 @@ func lose(id: StringName, by: String = "") -> GSResult:
 	return GSResult.success(null)
 
 
-func _advance(presence: GSObjectivePresence, _rules: GSObjectiveRules) -> void:
-	for id: Variant in followers.keys():
-		var entry := followers[id] as Dictionary
-		if int(entry["state"]) != Follower.FOLLOWING:
-			continue
-
-		var leader := str(entry["leader"])
-		if leader == "" or not presence.is_alive(leader):
-			entry["state"] = Follower.WAITING
-			entry["leader"] = ""
-			event.emit(&"released", {"follower": String(id), "reason": "leader_gone"})
-			continue
-
-		# Trail the leader. Derived rather than simulated — see the class note.
-		var lead_at := presence.position_of(leader)
-		var here: Vector3 = entry["at"]
-		var gap := def.rescue_follow_distance
-		var away := here - lead_at
-		if away.length() > gap:
-			entry["at"] = lead_at + away.normalized() * gap
-		else:
-			entry["at"] = here
-
-		if def.rescue_area != null and def.rescue_area.contains(entry["at"]):
-			entry["state"] = Follower.RESCUED
-			entry["leader"] = ""
-			_rescued += 1
-			event.emit(
-				&"rescued",
-				{"follower": String(id), "by": leader, "total": _rescued}
-			)
-			if _rescued >= required():
-				_complete(presence.team_of(leader), leader)
-				return
-
-	_announce()
-
-
-func _announce() -> void:
-	var f := progress()
-	if absf(f - _last_fraction) < 0.005:
-		return
-	_last_fraction = f
-	progressed.emit(f, progressing_team())
-
-
 func _to_wire(out: Dictionary) -> void:
 	var packed: Dictionary = {}
 	for id: Variant in followers.keys():

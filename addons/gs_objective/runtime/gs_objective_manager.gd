@@ -181,8 +181,9 @@ func _check_sweep(team: int) -> void:
 	all_captured.emit(team)
 
 
-## One tick. The only thing that moves anything here.
-func advance(tick: int) -> void:
+## One tick. The only thing that moves anything here. [param touches] has living players take and return the flags they
+## stand on, as capture the flag does.
+func advance(tick: int, touches: bool = false) -> void:
 	_tick = tick
 	if objectives == null:
 		return
@@ -190,17 +191,9 @@ func advance(tick: int) -> void:
 		return
 	if presence == null:
 		return
-
-	var all := objectives.objectives
-	var done := 0
-	if Native.native_enabled:
-		if _native == null:
-			_native = Native.new()
-		done = _native.run(objectives, tick, presence, rules)
-	for i in range(done, all.size()):
-		all[i].advance(tick, presence, rules)
-
-	_check_flag_captures()
+	if _native == null:
+		_native = Native.new()
+	_native.run(objectives, tick, presence, rules, touches)
 
 	if _announced_sweep != 0 and not objectives.owns_everything(_announced_sweep):
 		_announced_sweep = 0
@@ -208,7 +201,7 @@ func advance(tick: int) -> void:
 
 ## A capture-the-flag tick through [member GSObjectivePresence.flag_step_fn], which looks for touches as well. False, with
 ## nothing done, when there is no such callable or somebody touches, drops, returns or scores a flag: the caller then
-## looks for touches and calls [method advance].
+## calls [method advance] with touches.
 func advance_flags(tick: int) -> bool:
 	if objectives == null or not authoritative or presence == null or not presence.flag_step_fn.is_valid():
 		return false
@@ -219,34 +212,10 @@ func advance_flags(tick: int) -> bool:
 		return false
 	_tick = tick
 	if _native.flags_left:
-		var all := objectives.objectives
-		for i in range(done, all.size()):
-			all[i].advance(tick, presence, rules)
-		_check_flag_captures()
+		_native.run(objectives, tick, presence, rules, false, done)
 	if _announced_sweep != 0 and not objectives.owns_everything(_announced_sweep):
 		_announced_sweep = 0
 	return true
-
-
-## A carrier standing on their capture point scores. Checked here rather than in
-## [GSObjectiveFlag] because the rule needs the other flags, and an objective that
-## goes looking for its siblings is one that cannot be tested on its own.
-func _check_flag_captures() -> void:
-	var flags := objectives.flags()
-	if flags.is_empty():
-		return
-	for flag in flags:
-		if flag.state != GSObjectiveFlag.State.CARRIED:
-			continue
-		var target := flag.capture_area_for(flag.progressing_team(), flags)
-		if target == null:
-			continue
-		if not target.contains(presence.position_of(flag.carrier)):
-			continue
-		var allowed := flag.may_capture(flags)
-		if not allowed.ok:
-			continue
-		var _res := flag.capture(flag.carrier)
 
 
 ## Put every objective back to the start of a round.

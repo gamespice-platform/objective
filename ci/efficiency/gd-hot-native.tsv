@@ -145,7 +145,6 @@ addons/gs_objective/runtime/gs_objective_ctf.gd::speed_scale::hot_gdscript	1
 addons/gs_objective/runtime/gs_objective_ctf.gd::time_left_sec::hot_gdscript	3
 addons/gs_objective/runtime/gs_objective_ctf.gd::to_json_wire::hot_gdscript	1
 addons/gs_objective/runtime/gs_objective_ctf.gd::to_wire::hot_gdscript	6
-addons/gs_objective/runtime/gs_objective_manager.gd::_check_flag_captures::hot_gdscript	15
 addons/gs_objective/runtime/gs_objective_manager.gd::_check_sweep::hot_gdscript	8
 addons/gs_objective/runtime/gs_objective_manager.gd::_connect_all::hot_gdscript	14
 addons/gs_objective/runtime/gs_objective_manager.gd::_disconnect_all::hot_gdscript	9

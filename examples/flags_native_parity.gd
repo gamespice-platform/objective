@@ -1,7 +1,7 @@
 extends Node
 
 ## The same seeded matches of capture the flag through two [GSObjectiveCtf]s, one with its quiet ticks in GameSpice Sim's
-## [code]GSSimWorld.step_flags[/code] and one in script: every wire row, signal and score must be equal. The last line says
+## [code]GSSimWorld.step_flags[/code] and one through the whole tick: every wire row, signal and score must be equal. The last line says
 ## how many ticks ran natively, 0 without the library.
 
 const TICKS := 12000

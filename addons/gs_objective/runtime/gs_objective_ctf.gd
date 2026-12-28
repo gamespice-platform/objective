@@ -125,40 +125,10 @@ func advance(tick: int, live: bool = true) -> void:
 		manager.advance(tick)
 		return
 	live_ticks += 1
-	# A mode with a script of its own may have its own [method _touch], so it keeps the script tick.
-	if get_script() != GSObjectiveCtf or not manager.advance_flags(tick):
-		_touch()
-		manager.advance(tick)
+	if not manager.advance_flags(tick):
+		manager.advance(tick, true)  # Takes or returns every flag a living player stands on; a carrier takes no second flag.
 	if rules.time_limit_sec > 0 and live_ticks >= rules.time_limit_sec * tick_rate:
 		_finish(_leader(), &"time_limit")
-
-
-## Takes or returns every flag a living player stands on; a carrier takes no second flag.
-func _touch() -> void:
-	var all := flags()
-	# Who carries, found once: a carried_by per key per flag walked the set again each time. A touch that
-	# picks a flag up adds its carrier below, so a carrier still takes no second flag.
-	var carrying := {}
-	for f in all:
-		if f.state == GSObjectiveFlag.State.CARRIED:
-			carrying[f.carrier] = true
-	# The living and where they stand, asked once a tick ([method GSObjectivePresence.living]) rather than per player
-	# per flag: a touch moves nobody, so every flag sees the same answers it would have asked for.
-	var alive := presence.living()
-	var keys: PackedStringArray = alive[0]
-	var at: PackedVector3Array = alive[1]
-	for f in all:
-		var reach := f.def.flag_touch_radius
-		for i in keys.size():
-			var key := keys[i]
-			if carrying.has(key):
-				continue
-			if at[i].distance_to(f.at) > reach:
-				continue
-			if f.touch(key, presence).ok:
-				if f.state == GSObjectiveFlag.State.CARRIED:
-					carrying[f.carrier] = true
-				break
 
 
 ## Drops whatever [param key] carried where they fell.

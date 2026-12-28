@@ -31,8 +31,6 @@ var linked: GSObjective = null
 
 var _last_fraction: float = -1.0
 var _leader: int = 0
-## The one-team filter [method _teams_running] passes to [method GSObjectivePresence.counts_in], reused per tick.
-var _owner_only: PackedInt32Array = PackedInt32Array([0])
 
 
 func _init(p_def: GSObjectiveDef = null) -> void:
@@ -79,75 +77,6 @@ func _reset() -> void:
 		clocks[def.initial_team] = def.holdout_ticks
 	_leader = 0
 	_last_fraction = -1.0
-
-
-func _advance(presence: GSObjectivePresence, _rules: GSObjectiveRules) -> void:
-	var running := _teams_running(presence)
-
-	if running.is_empty():
-		if phase == Phase.ACTIVE:
-			phase = Phase.IDLE
-			interrupted.emit(_leader, &"stopped")
-		return
-
-	if phase != Phase.ACTIVE:
-		phase = Phase.ACTIVE
-		started.emit(running[0], "")
-
-	for team in running:
-		var left := remaining_for(team) - 1
-		clocks[team] = left
-		if left <= 0:
-			clocks[team] = 0
-			var by := ""
-			if def.area != null:
-				by = presence.nearest(def.area.centre, 0.0, team)
-			_complete(team, by)
-			return
-
-	_announce()
-
-
-## Whose clocks run this tick.
-func _teams_running(presence: GSObjectivePresence) -> PackedInt32Array:
-	var out := PackedInt32Array()
-	if locked:
-		return out
-
-	var owner := owner_team
-	if def.holdout_owner_of != &"" and linked != null:
-		owner = linked.owner_team
-
-	if def.holdout_all_teams:
-		var counts := presence.counts_in(def.area, def.capturable_by)
-		var ids: Array = counts.keys()
-		ids.sort()
-		for team_id: Variant in ids:
-			var c: GSObjectivePresence.Count = counts[team_id]
-			if c.cappers > 0:
-				out.append(int(team_id))
-		return out
-
-	if owner <= 0:
-		return out
-	if not def.holdout_requires_presence:
-		out.append(owner)
-		return out
-
-	_owner_only[0] = owner
-	var here := presence.counts_in(def.area, _owner_only)
-	var mine: GSObjectivePresence.Count = here.get(owner, null)
-	if mine != null and mine.cappers > 0:
-		out.append(owner)
-	return out
-
-
-func _announce() -> void:
-	var f := progress()
-	if absf(f - _last_fraction) < 0.002:
-		return
-	_last_fraction = f
-	progressed.emit(f, _leader)
 
 
 func _to_wire(out: Dictionary) -> void:

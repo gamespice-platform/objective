@@ -123,9 +123,15 @@ func advance(p_tick: int, presence: GSObjectivePresence, rules: GSObjectiveRules
 	_advance(presence, rules)
 
 
-## Where a kind does its work.
-func _advance(_presence: GSObjectivePresence, _rules: GSObjectiveRules) -> void:
-	pass
+## Where a kind does its work: its own rules, native. The manager runs a whole set in one call and comes here only for a
+## script that overrides this, [method _on_not_live] or [method advance]; [code]super[/code] is the kind's own tick.
+func _advance(presence: GSObjectivePresence, rules: GSObjectiveRules) -> void:
+	_run_alone(presence, rules)
+
+
+# Loaded, not preloaded: the native tick names every kind, and every kind extends this.
+func _run_alone(presence: GSObjectivePresence, rules: GSObjectiveRules) -> void:
+	load("res://addons/gs_objective/runtime/gs_objective_native.gd").run_alone(self, tick, presence, rules)
 
 
 ## What happens while the round is not live — warmup, freeze time, round end.
@@ -133,8 +139,8 @@ func _advance(_presence: GSObjectivePresence, _rules: GSObjectiveRules) -> void:
 ## The default is to give up any partial progress, which is right for every kind here:
 ## a capture half-made during a freeze is one nobody was allowed to make. A kind that
 ## wants to keep something across the boundary says so.
-func _on_not_live(_presence: GSObjectivePresence, _rules: GSObjectiveRules) -> void:
-	pass
+func _on_not_live(presence: GSObjectivePresence, rules: GSObjectiveRules) -> void:
+	_run_alone(presence, rules)
 
 
 ## Put it back to the start of a round.
