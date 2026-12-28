@@ -11,31 +11,9 @@ const CLASS := &"GSSimObjectives"
 const WITHOUT := "objectives do not progress"
 ## [code]GSSimWorld.step_flags[/code]'s bit for "the flag before this place has progress to tell".
 const FLAG_PROGRESSED := 1 << 16
-## What a script has of its own for one objective, as [code]run_tick[/code] reads it.
-const OWN_TOUCH := 1
-const OWN_TICK := 2
-const OWN_CAPTURE := 4
-const OWN_TEAMS := 8
-const TOUCH_HOOKS: PackedStringArray = ["touch"]
-const TICK_HOOKS: PackedStringArray = ["advance", "_advance", "_on_not_live"]
-const CAPTURE_HOOKS: PackedStringArray = ["capture", "may_capture", "capture_area_for"]
-const TEAM_HOOKS: PackedStringArray = ["team_allowed"]
-const DEF_HOOKS: PackedStringArray = ["may_be_taken_by"]
-## Methods the native tick has its own version of and cannot ask: an override of one is an error, never ignored in silence.
-const CLOSED_KIND: PackedStringArray = [
-	"_announce", "_maybe_start", "_total_for", "_handle_contest", "_break", "_actor_still_valid", "_arm", "_burn",
-	"_defused", "_defended", "_latch", "_teams_running", "rate_for",
-]
-const CLOSED_DEF: PackedStringArray = ["gradient_at", "path_length", "point_at"]
-const CLOSED_AREA: PackedStringArray = ["contains", "moved_to"]
-const CLOSED_RULES: PackedStringArray = ["decay_per_tick", "payload_fraction"]
 
-static var _kinds: Array[Script] = [
-	GSObjectiveCapture, GSObjectiveBomb, GSObjectivePayload, GSObjectiveFlag, GSObjectiveRescue, GSObjectiveHoldout,
-]
-
-## The scripts [method _complain] has looked at.
-static var _told: Dictionary[Script, bool] = {}
+## Asks GameSpice Sim what a game's scripts override. Null without the library.
+static var _checker: RefCounted = GSNativeHooks.make(CLASS, WITHOUT)
 
 var _sim: RefCounted = null
 var _set: GSObjectiveSet = null
@@ -64,7 +42,6 @@ func run(
 	var made: Array[Callable] = []
 	if objectives.get_script() == GSObjectiveSet:
 		made = objectives._gates  # A set with a script of its own may answer owns_all itself, so its gates are asked.
-	_complain(rules, GSObjectiveRules, CLOSED_RULES)
 	var count := all.size()
 	var step := 0 if touches else count + first
 	while step < count * 3:
@@ -81,18 +58,10 @@ func run(
 
 
 ## One objective's own tick, for a caller of [method GSObjective.advance] and an override that calls [code]super[/code].
+# native-twin: GSSimObjectives.run_alone
 static func run_alone(obj: GSObjective, tick: int, presence: GSObjectivePresence, rules: GSObjectiveRules) -> void:
-	var sim := GSNativeHooks.make(CLASS, WITHOUT)
-	if sim == null:
-		return
-	var all: Array[GSObjective] = [obj]
-	if obj is GSObjectiveHoldout and (obj as GSObjectiveHoldout).linked != null:
-		all.push_front((obj as GSObjectiveHoldout).linked)
-	var own := PackedByteArray()
-	for each in all:
-		own.append((_own_of(each) & OWN_TEAMS) | OWN_CAPTURE)
-	if _define(sim, all):
-		var _next := _step(sim, all, presence, rules, own, [], all.size() * 2 - 1, tick)
+	if _checker != null:
+		_checker.run_alone(obj, presence, rules, tick, _say)
 
 
 ## Runs from [param step] on until something is said, and says it. Returns the step to go on at, -1 for a tick that could
@@ -126,27 +95,11 @@ static func _script_step(
 	if flag == null:
 		return
 	if phase == 0:
-		_touch(flag, presence, objectives.flags())
+		_checker.offer_touch(flag, presence, objectives.flags())
 	elif flag.state == GSObjectiveFlag.State.CARRIED:
 		var target := flag.capture_area_for(flag.progressing_team(), objectives.flags())
 		if target != null and target.contains(presence.position_of(flag.carrier)) and flag.may_capture(objectives.flags()).ok:
 			var _res := flag.capture(flag.carrier)
-
-
-## Offers a flag whose script has its own [method GSObjectiveFlag.touch] to everybody in reach who carries none.
-static func _touch(flag: GSObjectiveFlag, presence: GSObjectivePresence, flags: Array[GSObjectiveFlag]) -> void:
-	var living := presence.living()
-	var keys: PackedStringArray = living[0]
-	var at: PackedVector3Array = living[1]
-	var carriers := PackedStringArray()
-	for other in flags:
-		if other.state == GSObjectiveFlag.State.CARRIED:
-			carriers.append(other.carrier)
-	for i in keys.size():
-		if at[i].distance_to(flag.at) > flag.def.flag_touch_radius or carriers.has(keys[i]):
-			continue
-		if flag.touch(keys[i], presence).ok:
-			return
 
 
 ## A tick of flags alone through [member GSObjectivePresence.flag_step_fn], touches and captures looked for. Returns how many
@@ -181,9 +134,9 @@ func step_flags(objectives: GSObjectiveSet, tick: int, presence: GSObjectivePres
 
 
 static func _steps_flags(objectives: GSObjectiveSet, presence: GSObjectivePresence, rules: GSObjectiveRules) -> bool:
-	if objectives.objectives.is_empty() or presence.get_script() != GSObjectivePresence or not objectives.gates_are_own():
+	if _checker == null or objectives.objectives.is_empty() or presence.get_script() != GSObjectivePresence or not objectives.gates_are_own():
 		return false
-	_complain(rules, GSObjectiveRules, CLOSED_RULES)
+	_checker.check_rules(rules)
 	for obj in objectives.objectives:
 		if obj.def == null or obj.def.kind != GSObjectiveDef.Kind.FLAG or obj.def.wins_round or _own_of(obj) != 0:
 			return false
@@ -203,60 +156,15 @@ func _attach(objectives: GSObjectiveSet) -> void:
 		_sim = null
 
 
+# native-twin: GSSimObjectives.define
 static func _define(sim: RefCounted, all: Array[GSObjective]) -> bool:
-	if not sim.has_method(&"run_tick"):
-		GSLog.error("objective", "GameSpice Sim is older than this addon needs: %s" % WITHOUT, {})
-		return false
-	var defs: Array[GSObjectiveDef] = []
-	for obj in all:
-		defs.append(obj.def)
-	if bool(sim.call(&"set_defs", defs)):
-		return true
-	GSLog.error("objective", "GameSpice Sim could not read the definitions: %s" % WITHOUT, {"count": defs.size()})
-	return false
+	return bool(sim.define(all))
 
 
 ## Which steps of [param obj] its script, or its definition's, overrides.
+# native-twin: GSSimObjectives.own_of
 static func _own_of(obj: GSObjective) -> int:
-	var own := 0
-	var stock: Script = GSObjective
-	for kind in _kinds:
-		if is_instance_of(obj, kind):
-			stock = kind
-	var script: Script = obj.get_script()
-	if script != stock:
-		_complain(obj, stock, CLOSED_KIND)
-		if not GSNativeHooks.overrides(script, stock, TICK_HOOKS).is_empty():
-			own |= OWN_TICK
-		if not GSNativeHooks.overrides(script, stock, TEAM_HOOKS).is_empty():
-			own |= OWN_TEAMS
-		if stock == GSObjectiveFlag:
-			if not GSNativeHooks.overrides(script, stock, TOUCH_HOOKS).is_empty():
-				own |= OWN_TOUCH
-			if not GSNativeHooks.overrides(script, stock, CAPTURE_HOOKS).is_empty():
-				own |= OWN_CAPTURE
-	var def := obj.def
-	if def == null:
-		return own
-	if def.get_script() != GSObjectiveDef:
-		_complain(def, GSObjectiveDef, CLOSED_DEF)
-		if not GSNativeHooks.overrides(def.get_script(), GSObjectiveDef, DEF_HOOKS).is_empty():
-			own |= OWN_TEAMS
-	for area: GSObjectiveArea in [def.area, def.flag_capture_area, def.rescue_area]:
-		if area != null:
-			_complain(area, GSObjectiveArea, CLOSED_AREA)
-	return own
-
-
-static func _complain(object: Object, stock: Script, closed: PackedStringArray) -> void:
-	var script: Script = object.get_script()
-	if script == stock or _told.has(script):
-		return
-	_told[script] = true
-	var lost := GSNativeHooks.overrides(script, stock, closed)
-	if not lost.is_empty():
-		GSLog.error("objective", "the native objective tick does not call these overrides: override advance or _advance", {
-			"script": script.resource_path, "methods": ", ".join(lost)})
+	return int(_checker.own_of(obj))
 
 
 ## One native event as the objective's own signal.
