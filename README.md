@@ -176,6 +176,8 @@ godot --headless --path . res://examples/objective_selftest.tscn
 ## Documentation
 
 - [`docs/api-levels.md`](docs/api-levels.md): API levels.
+- [`docs/design.md`](docs/design.md): Why GameSpice Objective is shaped the way it is, and why the obvious alternative is wrong in each case.
+- [`docs/history.md`](docs/history.md): Bugs found by running it, all parse-clean.
 
 ## Used by
 

@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # Design
 
 Why GameSpice Objective is shaped the way it is, and why the obvious alternative is wrong in each case.

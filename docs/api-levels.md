@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # API levels
 
 What each `GSObjectiveApi.LEVEL` added; the rule for bumping is on `GSAddonApi`.
