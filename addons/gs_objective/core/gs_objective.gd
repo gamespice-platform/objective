@@ -41,6 +41,8 @@ enum Phase {
 	FAILED,     ## Done, badly. A bomb that went off on the defenders.
 }
 
+static var _ticker: RefCounted = GSNativeHooks.make(&"GSSimObjectiveTick", "objectives do not progress")
+
 var def: GSObjectiveDef = null
 
 var phase: Phase = Phase.IDLE
@@ -125,15 +127,16 @@ func advance(p_tick: int, presence: GSObjectivePresence, rules: GSObjectiveRules
 
 ## Where a kind does its work: its own rules, native. The manager runs a whole set in one call and comes here only for a
 ## script that overrides this, [method _on_not_live] or [method advance]; [code]super[/code] is the kind's own tick.
-# native-twin: GSSimObjectives.run_alone
+# native-twin: GSSimObjectiveTick.run_alone
 func _advance(presence: GSObjectivePresence, rules: GSObjectiveRules) -> void:
-	load("res://addons/gs_objective/runtime/gs_objective_native.gd").run_alone(self, tick, presence, rules)
+	if _ticker != null:
+		_ticker.run_alone(self, presence, rules, tick)
 
 
-# Loaded, not preloaded: the native tick names every kind, and every kind extends this.
-# native-twin: GSSimObjectives.run_alone
+# native-twin: GSSimObjectiveTick.run_alone
 func _run_alone(presence: GSObjectivePresence, rules: GSObjectiveRules) -> void:
-	load("res://addons/gs_objective/runtime/gs_objective_native.gd").run_alone(self, tick, presence, rules)
+	if _ticker != null:
+		_ticker.run_alone(self, presence, rules, tick)
 
 
 ## What happens while the round is not live — warmup, freeze time, round end.

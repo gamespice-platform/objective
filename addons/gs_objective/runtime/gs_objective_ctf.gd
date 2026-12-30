@@ -118,17 +118,8 @@ func speed_scale(key: String) -> float:
 
 ## One server tick while the match is [param live].
 func advance(tick: int, live: bool = true) -> void:
-	if manager == null or not authoritative or finished:
-		return
-	manager.set_live(live)
-	if not live:
-		manager.advance(tick)
-		return
-	live_ticks += 1
-	if not manager.advance_flags(tick):
-		manager.advance(tick, true)  # Takes or returns every flag a living player stands on; a carrier takes no second flag.
-	if rules.time_limit_sec > 0 and live_ticks >= rules.time_limit_sec * tick_rate:
-		_finish(_leader(), &"time_limit")
+	if manager != null and manager._native != null:
+		manager._native.advance_ctf(self, tick, live)
 
 
 ## Drops whatever [param key] carried where they fell.

@@ -26,8 +26,6 @@ extends Node
 ## GameSpice Match, because a control point is the same rule in a game that has no match loop
 ## at all, and a hard dependency would make it one that could not compile there.
 
-const Native := preload("gs_objective_native.gd")
-
 ## An objective was completed. [param id] is which, [param team] may be 0.
 signal objective_completed(id: StringName, team: int, by: String)
 
@@ -76,7 +74,8 @@ var score_fn: Callable = Callable()
 
 var _tick: int = 0
 
-var _native: Native = null
+## The tick, in GameSpice Sim. Null without the library, and nothing progresses.
+var _native: RefCounted = GSNativeHooks.make(&"GSSimObjectiveTick", "objectives do not progress")
 var _announced_sweep: int = 0
 
 
@@ -184,38 +183,15 @@ func _check_sweep(team: int) -> void:
 ## One tick. The only thing that moves anything here. [param touches] has living players take and return the flags they
 ## stand on, as capture the flag does.
 func advance(tick: int, touches: bool = false) -> void:
-	_tick = tick
-	if objectives == null:
-		return
-	if not authoritative:
-		return
-	if presence == null:
-		return
-	if _native == null:
-		_native = Native.new()
-	_native.run(objectives, tick, presence, rules, touches)
-
-	if _announced_sweep != 0 and not objectives.owns_everything(_announced_sweep):
-		_announced_sweep = 0
+	if _native != null:
+		_native.advance(self, tick, touches)
 
 
 ## A capture-the-flag tick through [member GSObjectivePresence.flag_step_fn], which looks for touches as well. False, with
 ## nothing done, when there is no such callable or somebody touches, drops, returns or scores a flag: the caller then
 ## calls [method advance] with touches.
 func advance_flags(tick: int) -> bool:
-	if objectives == null or not authoritative or presence == null or not presence.flag_step_fn.is_valid():
-		return false
-	if _native == null:
-		_native = Native.new()
-	var done := _native.step_flags(objectives, tick, presence, rules)
-	if done < 0:
-		return false
-	_tick = tick
-	if _native.flags_left:
-		_native.run(objectives, tick, presence, rules, false, done)
-	if _announced_sweep != 0 and not objectives.owns_everything(_announced_sweep):
-		_announced_sweep = 0
-	return true
+	return _native != null and _native.advance_flags(self, tick)
 
 
 ## Put every objective back to the start of a round.

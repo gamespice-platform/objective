@@ -70,7 +70,7 @@ var may_block_fn: Callable = Callable()
 var living_fn: Callable = Callable()
 
 ## Optional, API 4: hands the living to GameSpice Sim from the game's own native rows, so the native tick
-## ([code]gs_objective_native.gd[/code]) does not ask [member living_fn] and pass every key and position over.
+## ([code]GSSimObjectiveTick[/code]) does not ask [member living_fn] and pass every key and position over.
 ## [code](sim: Object, objectives: Array) -> Variant[/code]: called where [code]sim.begin(objectives, keys, positions)[/code]
 ## would be, it returns the [PackedInt32Array] of places [code]GSSimWorld.begin_objectives[/code] gave. Null, or a sim that
 ## is not [code]ready()[/code] afterwards, has this tick fed from [method living]. Teams, values and [member may_capture_fn]

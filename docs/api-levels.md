@@ -13,3 +13,5 @@ What each `GSObjectiveApi.LEVEL` added; the rule for bumping is on `GSAddonApi`.
 4: `GSObjectivePresence.feed_fn` (optional, `(sim, objectives) -> PackedInt32Array` or null): a game that keeps its players in GameSpice Sim's `GSSimWorld` answers with `begin_objectives` (GameSpice Sim API 65), so the native tick no longer asks for the living and passes them over. Null, or no `feed_fn`, is the old way.
 
 5: `GSObjectivePresence.flag_step_fn` (optional, `(flags, from, tick) -> int`) and `GSObjectiveManager.advance_flags(tick) -> bool`: a game that keeps its players in `GSSimWorld` answers with `step_flags` (GameSpice Sim API 73), and `GSObjectiveCtf` runs a tick in which nobody takes, drops, returns or scores a flag in that one call. Every other tick is `GSSimObjectives.run_tick`'s.
+
+6: `GSObjectiveManager` and `GSObjectiveCtf` tick in GameSpice Sim's `GSSimObjectiveTick` (its API 365), signals included; `runtime/gs_objective_native.gd` is gone. A manager without that class stands still and the log says so once.

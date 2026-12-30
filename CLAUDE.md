@@ -27,7 +27,7 @@ Read the family [CLAUDE.md](../../CLAUDE.md) first; this file is only what is sp
 | `runtime/gs_objective_ctf.gd` | `GSObjectiveCtf`: capture the flag for N teams over a manager of `flag` objectives (a stand per team, scored at the carrier's own stand), touch polling, death drop, `speed_scale`, `hud_state`, `ended`, wire |
 | `runtime/gs_objective_set.gd` | `GSObjectiveSet`: the ordered set, the round layout, the per-team gate |
 | `runtime/gs_objective_manager.gd` | `GSObjectiveManager`: the one node a game holds; `score_fn`, `round_objective_met` |
-| `runtime/gs_objective_native.gd` | the tick, which runs in GameSpice Sim only (`GSSimObjectives.run_tick`; without the library objectives stand still and the log says so); a script is called only for a class that overrides a hook; `GSObjectivePresence.feed_fn` feeds them from the game's own native rows |
+| `GSSimObjectiveTick` (gs-sim) | the tick, which runs in GameSpice Sim only (over `GSSimObjectives.run_tick`; without the library objectives stand still and the log says so); a script is called only for a class that overrides a hook; `GSObjectivePresence.feed_fn` feeds them from the game's own native rows |
 | `examples/objective_selftest.tscn` | the suite |
 
 Paths except `examples/` are in `addons/gs_objective/`.
@@ -46,7 +46,7 @@ The family's two steps ([family CLAUDE.md](../../CLAUDE.md#validating-anything))
 - `advance(tick)` is the only thing that moves state; no wall clock. [design](docs/design.md#ticks-and-no-wall-clock-anywhere)
 - With `authoritative = false`, `advance()` does nothing and only `apply_wire()` changes state; the wire form is the whole state. [design](docs/design.md#a-mirror-does-not-simulate)
 - Interruption (plant, defuse, carrier, rescue leader) is re-tested every tick, not left to the game's cancel call. [design](docs/design.md#interruption-is-re-tested-every-tick-not-trusted)
-- API level lives in `gs_objective_api.gd` (2: `living_fn`/`living()`; 3: the native tick, `runtime/gs_objective_native.gd`: the per-tick rules live in gs-sim's `gs-sim-objective`, the kinds' scripts keep state, player actions and hooks); a bad `living_fn` result warns and falls back to the per-player callables.
+- API level lives in `gs_objective_api.gd` (2: `living_fn`/`living()`; 3: the native tick; 6: `GSSimObjectiveTick`, signals included: the per-tick rules live in gs-sim's `gs-sim-objective`, the kinds' scripts keep state, player actions and hooks); a bad `living_fn` result warns and falls back to the per-player callables.
 - `may_block` never falls back to `may_capture`; a contested capture does not start; `_break` takes its recovery period from the caller. [design](docs/design.md#capture-details)
 
 Deliberately not here: round layouts as a document, respawn-time changes, the overtime decision, art and pathing, an editor painter. [design](docs/design.md#deliberately-not-here)

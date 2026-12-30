@@ -12,5 +12,6 @@ extends RefCounted
 # 3: GSObjectiveSet.revision and gates_are_own(); runtime/gs_objective_native.gd (GSSimObjectives; since 2026-12 the only tick, with no script twin).
 # 4: GSObjectivePresence.feed_fn (optional): the native tick's living, from the game's own native rows.
 # 5: GSObjectivePresence.flag_step_fn (optional) and GSObjectiveManager.advance_flags: quiet flag ticks run natively.
-const LEVEL := 5
+# 6: the tick is GameSpice Sim's GSSimObjectiveTick (its API 365); runtime/gs_objective_native.gd is gone.
+const LEVEL := 6
 const OLDEST := 1
