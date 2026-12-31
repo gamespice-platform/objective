@@ -63,7 +63,7 @@ func setup(bases: Dictionary, p_score_fn: Callable = Callable()) -> GSResult:
 		manager = GSObjectiveManager.new()
 		manager.name = "FlagManager"
 		add_child(manager)
-		manager.objective_event.connect(_on_event)
+		manager.objective_event.connect(manager._native.ctf_event.bind(self))
 	manager.authoritative = authoritative
 	manager.presence = presence
 	manager.score_fn = p_score_fn
@@ -135,40 +135,15 @@ func player_left(key: String) -> void:
 
 
 func _on_event(id: StringName, what: StringName, data: Dictionary) -> void:
-	var f: GSObjectiveFlag = manager.objectives.objective(id) as GSObjectiveFlag
-	if f == null:
-		return
-	flag_event.emit(f.home_team(), what, data)
-	if what != &"captured" or not authoritative:
-		return
-	var team := int(data.get("team", 0))
-	scores[team] = int(scores.get(team, 0)) + 1
-	captured.emit(team, str(data.get("by", "")), int(scores[team]))
-	if rules.capture_limit > 0 and int(scores[team]) >= rules.capture_limit and not finished:
-		_finish(team, &"capture_limit")
+	GSSimObjectiveTick.ctf_event_stock(self, id, what, data)
 
 
 func _leader() -> int:
-	var best := 0
-	var best_n := -1
-	var tie := false
-	for t: int in scores:
-		var n := int(scores[t])
-		if n > best_n:
-			best = t
-			best_n = n
-			tie = false
-		elif n == best_n:
-			tie = true
-	return 0 if tie else best
+	return GSSimObjectiveTick.leader(self)
 
 
 func _finish(team: int, reason: StringName) -> void:
-	finished = true
-	winner = team
-	if manager != null:
-		manager.set_live(false)
-	ended.emit(team, reason)
+	GSSimObjectiveTick.finish(self, team, reason)
 
 
 ## Seconds left on the time limit, or -1 for no limit.

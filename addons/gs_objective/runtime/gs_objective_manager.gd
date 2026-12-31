@@ -126,58 +126,21 @@ func setup(p_defs: Array[GSObjectiveDef] = []) -> GSResult:
 
 
 func _connect_all() -> void:
-	for obj in objectives.objectives:
-		var id := obj.id()
-		obj.completed.connect(func(team: int, by: String) -> void:
-			_on_completed(id, obj, team, by))
-		obj.started.connect(func(team: int, by: String) -> void:
-			objective_started.emit(id, team, by))
-		obj.interrupted.connect(func(team: int, reason: StringName) -> void:
-			objective_interrupted.emit(id, team, reason))
-		obj.blocked.connect(func(by: String, team: int) -> void:
-			objective_blocked.emit(id, by, team))
-		obj.progressed.connect(func(fraction: float, team: int) -> void:
-			objective_progressed.emit(id, fraction, team))
-		obj.event.connect(func(what: StringName, data: Dictionary) -> void:
-			objective_event.emit(id, what, data))
+	if _native != null:
+		_native.connect_all(self)
 
 
 func _disconnect_all() -> void:
-	if objectives == null:
-		return
-	for obj in objectives.objectives:
-		for sig in [
-			obj.completed, obj.started, obj.interrupted,
-			obj.blocked, obj.progressed, obj.event,
-		]:
-			for connection in (sig as Signal).get_connections():
-				(sig as Signal).disconnect(connection["callable"])
+	if _native != null:
+		_native.disconnect_all(self)
 
 
 func _on_completed(id: StringName, obj: GSObjective, team: int, by: String) -> void:
-	objective_completed.emit(id, team, by)
-
-	if score_fn.is_valid() and team > 0:
-		score_fn.call(id, team, by, obj.def.score_points, obj.def.player_points)
-
-	if obj.def.wins_round and obj.phase == GSObjective.Phase.COMPLETE:
-		round_objective_met.emit(id, team, by)
-
-	_check_sweep(team)
+	GSSimObjectiveTick.completed_stock(self, id, obj, team, by)
 
 
 func _check_sweep(team: int) -> void:
-	if team <= 0 or objectives == null:
-		return
-	if not objectives.owns_everything(team):
-		return
-	# Once per sweep. A capture that changes hands and comes back would otherwise
-	# announce a second time and a mode scored on it would score twice — the family's
-	# "announce exactly once" bug, which GameSpice Vote's play history hit last.
-	if _announced_sweep == team:
-		return
-	_announced_sweep = team
-	all_captured.emit(team)
+	GSSimObjectiveTick.check_sweep(self, team)
 
 
 ## One tick. The only thing that moves anything here. [param touches] has living players take and return the flags they

@@ -132,12 +132,7 @@ func _wire() -> void:
 
 ## Whether every objective still has the gate this set made: a game may set its own, which only a script tick asks.
 func gates_are_own() -> bool:
-	if _gates.size() != objectives.size():
-		return false
-	for i in objectives.size():
-		if objectives[i].team_gate != _gates[i]:
-			return false
-	return true
+	return GSSimObjectiveTick.gates(self)
 
 
 ## Deliberately NOT called `get`.
@@ -216,14 +211,7 @@ func owned_by(team: int) -> int:
 ## Whether one team owns every unlocked objective — the usual "all points captured"
 ## win condition, which this addon reports and does not act on.
 func owns_everything(team: int) -> bool:
-	var any := false
-	for obj in objectives:
-		if obj.locked:
-			continue
-		any = true
-		if obj.owner_team != team:
-			return false
-	return any
+	return GSSimObjectiveTick.owns_everything(self, team)
 
 
 ## Play only these this round, in this state. Everything else is locked out.

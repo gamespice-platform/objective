@@ -339,10 +339,7 @@ func gradient_at(distance: float) -> int:
 
 
 func path_length() -> float:
-	var total := 0.0
-	for i in range(payload_path.size() - 1):
-		total += payload_path[i].distance_to(payload_path[i + 1])
-	return total
+	return GSSimObjectiveTick.path_length(self)
 
 
 ## A point at a distance along the path, for a cart to be drawn at.

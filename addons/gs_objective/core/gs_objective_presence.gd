@@ -250,20 +250,7 @@ func counts_in(area: GSObjectiveArea, allowed: PackedInt32Array = PackedInt32Arr
 func nearest(
 	point: Vector3, within: float = 0.0, team: int = 0
 ) -> String:
-	var best := ""
-	var best_d := INF
-	for key in participants():
-		if not is_alive(key):
-			continue
-		if team > 0 and team_of(key) != team:
-			continue
-		var d := position_of(key).distance_to(point)
-		if within > 0.0 and d > within:
-			continue
-		if d < best_d:
-			best_d = d
-			best = key
-	return best
+	return GSSimObjectiveTick.nearest(self, point, within, team)
 
 
 func describe() -> Dictionary:
