@@ -2,6 +2,8 @@
 
 The part of a multiplayer game that says what a round is about: control points, a bomb to plant and defuse, a payload to push, a flag to capture, someone to escort out, and a clock to hold. It needs only [GameSpice Core](https://github.com/gamespice-platform/core). Part of TMC's open source [**GameSpice**](https://gamespice.net) collection (MIT licence).
 
+Requires Godot 4.7+.
+
 > A GameSpice addon, MIT, built with Claude Code. `objective_selftest` is a headless suite you can run yourself (see Testing). The addon is not a shelf library: the games in [Zee's Games](https://zeesgames.com) are built on GameSpice addons and run on live servers, so this one gets used in real rounds.
 
 ## What it does
@@ -30,7 +32,7 @@ Tick counts here assume 64 ticks per second.
 
 ## Install / Getting started
 
-Copy `addons/gs_objective/` and gs-core's `addons/gs_core/` into your project and enable gs-objective under **Project > Project Settings > Plugins**. [GameSpice Bootstrap](https://github.com/gamespice-platform/bootstrap) can set up a whole project for you. Needs Godot 4.7 or newer.
+Copy `addons/gs_objective/` and gs-core's `addons/gs_core/` into your project and enable gs-objective under **Project > Project Settings > Plugins**. [GameSpice Bootstrap](https://github.com/gamespice-platform/bootstrap) can set up a whole project for you. Needs Godot 4.7+.
 
 ```bash
 git clone https://github.com/gamespice-platform/objective
