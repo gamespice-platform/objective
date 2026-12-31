@@ -80,24 +80,11 @@ func fuse_remaining() -> float:
 
 
 func progress() -> float:
-	match state:
-		State.PLANTING, State.DEFUSING:
-			return clampf(_actor_ticks / maxf(_actor_total, 1.0), 0.0, 1.0)
-		State.PLANTED:
-			var total := float(maxi(def.bomb_fuse_ticks, 1))
-			return clampf(1.0 - (_fuse_left / total), 0.0, 1.0)
-		_:
-			return 0.0
+	return GSSimObjectiveTick.wire_progress(self)
 
 
 func progressing_team() -> int:
-	match state:
-		State.PLANTING:
-			return attacking_team()
-		State.DEFUSING:
-			return _defusing_team
-		_:
-			return 0
+	return GSSimObjectiveTick.wire_team(self)
 
 
 func _reset() -> void:
@@ -246,23 +233,11 @@ func _cancel_actor(what: StringName, reason: StringName) -> void:
 
 
 func _to_wire(out: Dictionary) -> void:
-	out["s"] = int(state)
-	out["c"] = carrier
-	out["at"] = at
-	out["fu"] = _fuse_left
-	out["ac"] = _actor
-	out["ap"] = _actor_ticks
-	out["at2"] = _actor_total
+	GSSimObjectiveTick.wire_put(self, out)
 
 
 func _apply_wire(w: Dictionary) -> void:
-	state = int(w.get("s", int(state))) as State
-	carrier = str(w.get("c", carrier))
-	at = w.get("at", at)
-	_fuse_left = float(w.get("fu", _fuse_left))
-	_actor = str(w.get("ac", _actor))
-	_actor_ticks = float(w.get("ap", _actor_ticks))
-	_actor_total = float(w.get("at2", _actor_total))
+	GSSimObjectiveTick.wire_take(self, w)
 
 
 func describe_lines() -> PackedStringArray:

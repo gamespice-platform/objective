@@ -73,11 +73,11 @@ func position_2d() -> Vector2:
 
 
 func progress() -> float:
-	return clampf(distance / _total, 0.0, 1.0)
+	return GSSimObjectiveTick.wire_progress(self)
 
 
 func progressing_team() -> int:
-	return _pushing_team
+	return GSSimObjectiveTick.wire_team(self)
 
 
 func pushers() -> int:
@@ -110,19 +110,11 @@ func _reset() -> void:
 
 
 func _to_wire(out: Dictionary) -> void:
-	out["d"] = distance
-	out["fd"] = floor_distance
-	out["sl"] = speed_level
-	out["pu"] = _pushers
-	out["rc"] = _receding
+	GSSimObjectiveTick.wire_put(self, out)
 
 
 func _apply_wire(w: Dictionary) -> void:
-	distance = float(w.get("d", distance))
-	floor_distance = float(w.get("fd", floor_distance))
-	speed_level = int(w.get("sl", speed_level))
-	_pushers = int(w.get("pu", _pushers))
-	_receding = bool(w.get("rc", _receding))
+	GSSimObjectiveTick.wire_take(self, w)
 
 
 func describe_lines() -> PackedStringArray:

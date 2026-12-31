@@ -194,27 +194,11 @@ func set_overtime(overtime: bool) -> void:
 ## and a delta scheme here would be a second replication system beside GameSpice Net's for no
 ## measurable gain. A game that wants it in a [GSNetVar] can put this in one.
 func to_wire() -> Dictionary:
-	var out := {"t": _tick, "o": []}
-	if objectives == null:
-		return out
-	var rows: Array = []
-	for obj in objectives.objectives:
-		rows.append(obj.to_wire())
-	out["o"] = rows
-	return out
+	return GSSimObjectiveTick.wire_manager(self)
 
 
 func apply_wire(w: Dictionary) -> void:
-	if objectives == null:
-		return
-	_tick = int(w.get("t", _tick))
-	var rows: Array = w.get("o", [])
-	for row: Variant in rows:
-		var entry := row as Dictionary
-		var obj := objectives.objective(StringName(str(entry.get("id", ""))))
-		if obj == null:
-			continue
-		obj.apply_wire(entry)
+	GSSimObjectiveTick.wire_take_manager(self, w)
 
 
 func describe() -> Dictionary:

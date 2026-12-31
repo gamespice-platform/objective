@@ -74,18 +74,11 @@ func remaining_possible() -> int:
 
 
 func progress() -> float:
-	var need := required()
-	if need <= 0:
-		return 0.0
-	return clampf(float(_rescued) / float(need), 0.0, 1.0)
+	return GSSimObjectiveTick.wire_progress(self)
 
 
 func progressing_team() -> int:
-	if def == null:
-		return 0
-	if not def.capturable_by.is_empty():
-		return def.capturable_by[0]
-	return def.initial_team
+	return GSSimObjectiveTick.wire_team(self)
 
 
 func state_of(id: StringName) -> Follower:
@@ -198,24 +191,11 @@ func lose(id: StringName, by: String = "") -> GSResult:
 
 
 func _to_wire(out: Dictionary) -> void:
-	var packed: Dictionary = {}
-	for id: Variant in followers.keys():
-		var entry := followers[id] as Dictionary
-		packed[String(id)] = [int(entry["state"]), entry["at"], str(entry["leader"])]
-	out["fw"] = packed
-	out["rn"] = _rescued
+	GSSimObjectiveTick.wire_put(self, out)
 
 
 func _apply_wire(w: Dictionary) -> void:
-	_rescued = int(w.get("rn", _rescued))
-	var packed: Dictionary = w.get("fw", {})
-	for id: Variant in packed.keys():
-		var row: Array = packed[id]
-		followers[StringName(str(id))] = {
-			"state": int(row[0]),
-			"at": row[1],
-			"leader": str(row[2]),
-		}
+	GSSimObjectiveTick.wire_take(self, w)
 
 
 func describe_lines() -> PackedStringArray:

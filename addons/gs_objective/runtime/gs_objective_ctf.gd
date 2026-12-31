@@ -168,46 +168,16 @@ func hud_state() -> Dictionary:
 
 ## The whole replicated state; a client calls [method apply_wire] with it.
 func to_wire() -> Dictionary:
-	var sc := {}
-	for t: int in scores:
-		sc[str(t)] = scores[t]
-	var out := manager.to_wire() if manager != null else {}
-	out["ctf"] = {"s": sc, "w": winner, "f": finished, "lt": live_ticks}
-	return out
+	return GSSimObjectiveTick.wire_ctf(self)
 
 
 ## [method to_wire] with every Vector3 as a three-number array, so it survives JSON.
 func to_json_wire() -> Dictionary:
-	return _plain(to_wire())
-
-
-static func _plain(v: Variant) -> Variant:
-	if v is Vector3:
-		return [v.x, v.y, v.z]
-	if v is Dictionary:
-		var d := {}
-		for k: Variant in v:
-			d[k] = _plain(v[k])
-		return d
-	if v is Array:
-		var a := []
-		for x: Variant in v:
-			a.append(_plain(x))
-		return a
-	return v
+	return GSSimObjectiveTick.wire_ctf_json(self)
 
 
 func apply_wire(w: Dictionary) -> void:
-	if manager == null:
-		return
-	manager.apply_wire(w)
-	var c: Dictionary = w.get("ctf", {})
-	scores.clear()
-	for k: Variant in c.get("s", {}):
-		scores[int(str(k))] = int((c["s"] as Dictionary)[k])
-	winner = int(c.get("w", winner))
-	finished = bool(c.get("f", finished))
-	live_ticks = int(c.get("lt", live_ticks))
+	GSSimObjectiveTick.wire_take_ctf(self, w)
 
 
 func describe_lines() -> PackedStringArray:

@@ -86,20 +86,11 @@ func position() -> Vector3:
 
 
 func progress() -> float:
-	if state != State.CARRIED:
-		return 0.0
-	var target := capture_area()
-	if target == null:
-		return 0.0
-	var total := _home.distance_to(target.centre)
-	if total <= 0.0:
-		return 0.0
-	var left := at.distance_to(target.centre)
-	return clampf(1.0 - (left / total), 0.0, 1.0)
+	return GSSimObjectiveTick.wire_progress(self)
 
 
 func progressing_team() -> int:
-	return _carrier_team
+	return GSSimObjectiveTick.wire_team(self)
 
 
 func _reset() -> void:
@@ -244,26 +235,11 @@ func capture(by: String) -> GSResult:
 
 
 func _to_wire(out: Dictionary) -> void:
-	out["s"] = int(state)
-	out["c"] = carrier
-	out["at"] = at
-	out["rl"] = return_left
-	out["ct"] = _carrier_team
-	out["n"] = captures
-	out["dp"] = dropper
-	out["pd"] = pickup_delay_left
+	GSSimObjectiveTick.wire_put(self, out)
 
 
 func _apply_wire(w: Dictionary) -> void:
-	state = int(w.get("s", int(state))) as State
-	carrier = str(w.get("c", carrier))
-	var where: Variant = w.get("at", at)
-	at = where if where is Vector3 else Vector3(float(where[0]), float(where[1]), float(where[2]))
-	return_left = int(w.get("rl", return_left))
-	_carrier_team = int(w.get("ct", _carrier_team))
-	captures = int(w.get("n", captures))
-	dropper = str(w.get("dp", dropper))
-	pickup_delay_left = int(w.get("pd", pickup_delay_left))
+	GSSimObjectiveTick.wire_take(self, w)
 
 
 func describe_lines() -> PackedStringArray:

@@ -52,23 +52,11 @@ func leader() -> int:
 
 
 func progress() -> float:
-	if def == null or def.holdout_ticks <= 0:
-		return 0.0
-	var best := 0.0
-	var who := 0
-	for team: Variant in clocks.keys():
-		var left := float(clocks[team])
-		var f := clampf(1.0 - (left / float(def.holdout_ticks)), 0.0, 1.0)
-		if f > best:
-			best = f
-			who = int(team)
-	_leader = who
-	return best
+	return GSSimObjectiveTick.wire_progress(self)
 
 
 func progressing_team() -> int:
-	var _f := progress()
-	return _leader
+	return GSSimObjectiveTick.wire_team(self)
 
 
 func _reset() -> void:
@@ -80,17 +68,11 @@ func _reset() -> void:
 
 
 func _to_wire(out: Dictionary) -> void:
-	var packed: Dictionary = {}
-	for team: Variant in clocks.keys():
-		packed[str(team)] = int(clocks[team])
-	out["cl"] = packed
+	GSSimObjectiveTick.wire_put(self, out)
 
 
 func _apply_wire(w: Dictionary) -> void:
-	var packed: Dictionary = w.get("cl", {})
-	clocks.clear()
-	for team: Variant in packed.keys():
-		clocks[int(str(team))] = int(packed[team])
+	GSSimObjectiveTick.wire_take(self, w)
 
 
 func describe_lines() -> PackedStringArray:

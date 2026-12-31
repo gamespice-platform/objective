@@ -73,13 +73,11 @@ static func rate_for(cappers: int) -> float:
 
 
 func progress() -> float:
-	if _capturing_team <= 0:
-		return 0.0
-	return clampf(1.0 - (_remaining / maxf(_total, 1.0)), 0.0, 1.0)
+	return GSSimObjectiveTick.wire_progress(self)
 
 
 func progressing_team() -> int:
-	return _capturing_team
+	return GSSimObjectiveTick.wire_team(self)
 
 
 func is_blocked() -> bool:
@@ -114,17 +112,11 @@ func _reset() -> void:
 
 
 func _to_wire(out: Dictionary) -> void:
-	out["c"] = _capturing_team
-	out["b"] = _blocked
-	out["r"] = _remaining
-	out["tt"] = _total
+	GSSimObjectiveTick.wire_put(self, out)
 
 
 func _apply_wire(w: Dictionary) -> void:
-	_capturing_team = int(w.get("c", _capturing_team))
-	_blocked = bool(w.get("b", _blocked))
-	_remaining = float(w.get("r", _remaining))
-	_total = float(w.get("tt", _total))
+	GSSimObjectiveTick.wire_take(self, w)
 
 
 func describe_lines() -> PackedStringArray:

@@ -175,17 +175,7 @@ func _complete(team: int, by: String = "", failed: bool = false) -> void:
 
 
 func to_wire() -> Dictionary:
-	var out := {
-		"id": String(id()),
-		"k": int(kind()),
-		"p": int(phase),
-		"o": owner_team,
-		"f": progress(),
-		"t": progressing_team(),
-		"l": locked,
-	}
-	_to_wire(out)
-	return out
+	return GSSimObjectiveTick.wire_row(self)
 
 
 func _to_wire(_out: Dictionary) -> void:
@@ -194,10 +184,7 @@ func _to_wire(_out: Dictionary) -> void:
 
 ## Apply a wire form from the authority. A mirror never simulates.
 func apply_wire(w: Dictionary) -> void:
-	phase = int(w.get("p", int(phase))) as Phase
-	owner_team = int(w.get("o", owner_team))
-	locked = bool(w.get("l", locked))
-	_apply_wire(w)
+	GSSimObjectiveTick.wire_take_row(self, w)
 
 
 func _apply_wire(_w: Dictionary) -> void:
