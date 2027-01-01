@@ -133,12 +133,14 @@ func validate() -> GSResult:
 	)
 
 
+# hot-script: hook a game may override it: the tick asks the game's callables natively and calls these only when overridden. Per-tick work here: WRITE IT IN RUST.
 func participants() -> PackedStringArray:
 	if not participants_fn.is_valid():
 		return PackedStringArray()
 	return participants_fn.call() as PackedStringArray
 
 
+# hot-script: hook a game may override it: the tick asks the game's callables natively and calls these only when overridden. Per-tick work here: WRITE IT IN RUST.
 func position_of(key: String) -> Vector3:
 	if not position_fn.is_valid():
 		return Vector3.ZERO
@@ -151,6 +153,7 @@ func team_of(key: String) -> int:
 	return int(team_fn.call(key))
 
 
+# hot-script: hook a game may override it: the tick asks the game's callables natively and calls these only when overridden. Per-tick work here: WRITE IT IN RUST.
 func is_alive(key: String) -> bool:
 	if not alive_fn.is_valid():
 		return false

@@ -156,6 +156,7 @@ func take(id: StringName, key: String, presence: GSObjectivePresence) -> GSResul
 
 
 ## Leave one where they are.
+# hot-script: rules runs on an event: pickup, release, menu. Per-tick work here: WRITE IT IN RUST.
 func release(id: StringName) -> GSResult:
 	var f: Variant = followers.get(id, null)
 	if f == null:
