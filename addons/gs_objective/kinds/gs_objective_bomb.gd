@@ -182,6 +182,7 @@ func cancel_plant() -> void:
 	_cancel_actor(&"plant_cancelled", &"cancelled")
 
 
+# hot-script: rules runs when its definition is built or on an event. Per-tick work here: WRITE IT IN RUST.
 func begin_defuse(
 	key: String, presence: GSObjectivePresence, with_kit: bool = false
 ) -> GSResult:

@@ -55,6 +55,7 @@ static func sphere(p_centre: Vector3, p_radius: float) -> GSObjectiveArea:
 	return a
 
 
+# hot-script: rules runs when its definition is built or on an event. Per-tick work here: WRITE IT IN RUST.
 static func cylinder(
 	p_centre: Vector3, p_radius: float, p_half_height: float = 2.5
 ) -> GSObjectiveArea:

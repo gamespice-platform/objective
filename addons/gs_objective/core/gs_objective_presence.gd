@@ -95,6 +95,7 @@ class Count extends RefCounted:
 	var first: String = ""   ## The first one found — who gets block credit.
 
 
+# hot-script: hook the native match tick asks it only where a game overrides the rule. Per-tick work here: WRITE IT IN RUST.
 static func of(
 	p_participants: Callable,
 	p_position: Callable,
@@ -250,6 +251,7 @@ func counts_in(area: GSObjectiveArea, allowed: PackedInt32Array = PackedInt32Arr
 
 
 ## The nearest alive participant to a point, optionally on one team. "" when nobody.
+# hot-script: hook the native match tick asks it only where a game overrides the rule. Per-tick work here: WRITE IT IN RUST.
 func nearest(
 	point: Vector3, within: float = 0.0, team: int = 0
 ) -> String:

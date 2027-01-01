@@ -228,6 +228,7 @@ enum Kind {
 @export var holdout_all_teams: bool = false
 
 
+# hot-script: rules runs when its definition is built or on an event. Per-tick work here: WRITE IT IN RUST.
 static func capture(
 	p_id: StringName, p_area: GSObjectiveArea, p_ticks: int = 480
 ) -> GSObjectiveDef:
@@ -250,6 +251,7 @@ static func bomb(p_id: StringName, p_site: GSObjectiveArea) -> GSObjectiveDef:
 	return d
 
 
+# hot-script: rules runs when its definition is built or on an event. Per-tick work here: WRITE IT IN RUST.
 static func payload(
 	p_id: StringName, p_path: PackedVector3Array
 ) -> GSObjectiveDef:
@@ -265,6 +267,7 @@ static func payload(
 	return d
 
 
+# hot-script: rules runs when its definition is built or on an event. Per-tick work here: WRITE IT IN RUST.
 static func flag(
 	p_id: StringName, p_home: GSObjectiveArea, p_team: int
 ) -> GSObjectiveDef:
@@ -277,6 +280,7 @@ static func flag(
 	return d
 
 
+# hot-script: rules runs when its definition is built or on an event. Per-tick work here: WRITE IT IN RUST.
 static func rescue(
 	p_id: StringName, p_starts: PackedVector3Array, p_to: GSObjectiveArea
 ) -> GSObjectiveDef:

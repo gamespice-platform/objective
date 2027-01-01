@@ -25,6 +25,7 @@ var live_ticks: int = 0
 
 
 ## Flag defs for [param bases] (team id -> Vector3), by the rules.
+# hot-script: rules runs when its definition is built or on an event. Per-tick work here: WRITE IT IN RUST.
 static func defs_for(
 	bases: Dictionary, p_rules: GSObjectiveCtfRules, rate: int
 ) -> Array[GSObjectiveDef]:
