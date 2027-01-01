@@ -29,13 +29,10 @@ addons/gs_objective/core/gs_objective_def.gd::path_length::hot_gdscript	1
 addons/gs_objective/core/gs_objective_def.gd::point_at::hot_gdscript	13
 addons/gs_objective/core/gs_objective_def.gd::requires_owned_for::hot_gdscript	7
 addons/gs_objective/core/gs_objective_presence.gd::counts_in::hot_gdscript	29
-addons/gs_objective/core/gs_objective_presence.gd::is_alive::hot_gdscript	3
 addons/gs_objective/core/gs_objective_presence.gd::is_inside::hot_gdscript	3
 addons/gs_objective/core/gs_objective_presence.gd::living::hot_gdscript	18
 addons/gs_objective/core/gs_objective_presence.gd::may_block::hot_gdscript	3
 addons/gs_objective/core/gs_objective_presence.gd::may_capture::hot_gdscript	3
-addons/gs_objective/core/gs_objective_presence.gd::participants::hot_gdscript	3
-addons/gs_objective/core/gs_objective_presence.gd::position_of::hot_gdscript	3
 addons/gs_objective/core/gs_objective_presence.gd::team_of::hot_gdscript	3
 addons/gs_objective/core/gs_objective_presence.gd::value_of::hot_gdscript	3
 addons/gs_objective/core/gs_objective_rules.gd::cli_prefix::hot_gdscript	1
@@ -102,7 +99,6 @@ addons/gs_objective/kinds/gs_objective_rescue.gd::lose::hot_gdscript	13
 addons/gs_objective/kinds/gs_objective_rescue.gd::position_of::hot_gdscript	4
 addons/gs_objective/kinds/gs_objective_rescue.gd::progress::hot_gdscript	1
 addons/gs_objective/kinds/gs_objective_rescue.gd::progressing_team::hot_gdscript	1
-addons/gs_objective/kinds/gs_objective_rescue.gd::release::hot_gdscript	10
 addons/gs_objective/kinds/gs_objective_rescue.gd::remaining_possible::hot_gdscript	6
 addons/gs_objective/kinds/gs_objective_rescue.gd::required::hot_gdscript	5
 addons/gs_objective/kinds/gs_objective_rescue.gd::rescued::hot_gdscript	1
