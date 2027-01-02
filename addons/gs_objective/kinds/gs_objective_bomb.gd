@@ -188,8 +188,10 @@ func begin_defuse(
 ) -> GSResult:
 	if not is_armed():
 		return GSResult.fail(GSError.CODE_STATE, "The bomb is not armed.")
-	if state == State.DEFUSING and _actor == key:
-		return GSResult.success(null)
+	if state == State.DEFUSING:
+		if _actor == key:
+			return GSResult.success(null)
+		return GSResult.fail(GSError.CODE_STATE, "Someone else is defusing it.")
 	if not presence.is_alive(key):
 		return GSResult.fail(GSError.CODE_STATE, "A dead player defuses nothing.")
 	if presence.team_of(key) == attacking_team():
