@@ -80,6 +80,7 @@ func _test_bomb_defuse() -> void:
 	var rules: GSObjectiveRules = bits[2]
 	world.add("t1", 1, Vector3(1, 0, 0))
 	world.add("ct1", 2, Vector3(1, 0, 0))
+	world.add("ct2", 2, Vector3(1, 0, 0))
 	var p := world.presence()
 
 	var _g := obj.give_to("t1")
@@ -97,6 +98,7 @@ func _test_bomb_defuse() -> void:
 	for t in range(4 * RATE, 8 * RATE):
 		obj.advance(t, p, rules)
 	_check(obj.state == GSObjectiveBomb.State.DEFUSING, "and is still at it")
+	_check(not obj.begin_defuse("ct2", p).ok, "a second defender does not restart the defuse")
 	_check(obj.fuse_remaining() < 45 * RATE, "while the fuse keeps burning")
 
 	world.kill("ct1")

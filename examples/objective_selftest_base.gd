@@ -5,7 +5,7 @@ extends Node
 ## its roster.
 
 const SECTIONS := 26
-const CHECKS := 259
+const CHECKS := 260
 
 ## 64 a second, which is what every "ticks" number below is quoted at.
 const RATE := 64
